@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALG-LAB 2026 | Minister of Economy Simulator &amp; Policy Brief (Theme 71)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: { DEFAULT: '#6B1D2F', deep: '#4A1120', soft: '#F6E9EC' },
+            slateblue: { DEFAULT: '#2B5B84', light: '#9BB6D3', soft: '#E8F0F8' },
+            paper: { DEFAULT: '#F7F3EC', card: '#FFFDF9', warm: '#EDE5D8' },
+            ink: { DEFAULT: '#161E2E', muted: '#475569' },
+            emeraldLab: { DEFAULT: '#1F6E5C', soft: '#E3F2EE' }
+          },
+          fontFamily: {
+            serif: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base typography & smooth rendering */
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    body {
+      background-color: #F7F3EC;
+      color: #161E2E;
+      font-family: 'Inter', system-ui, sans-serif;
+      line-height: 1.55;
+    }
+
+    .font-serif {
+      letter-spacing: -0.025em;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    /* Tab panel transitions */
+    .tab-panel {
+      display: none;
+      animation: fadeSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popReveal {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-reveal {
+      animation: popReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .bar-anim {
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+    }
+
+    /* Dedicated A4 Print Styling for Prof's Brief */
+    @media print {
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .tab-panel { display: none !important; }
+      #panel-brief { display: block !important; animation: none !important; }
+      #brief-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      @page { margin: 12mm; size: A4 portrait; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ========================================================================
+       HEADER & NAVIGATION (MINISTER SIM + PROF'S BRIEF ONLY)
+       ======================================================================== -->
+  <header class="no-print sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-burgundy/15 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-burgundy text-paper flex items-center justify-center font-serif font-bold text-lg shadow-sm">
+          71
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-base sm:text-lg text-burgundy leading-tight">
+            ALG-LAB 2026 <span class="text-ink/40 font-sans font-normal">|</span> <span class="text-ink">Structural Unemployment Observatory</span>
+          </h1>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+            Group 01 · Economics Project · University Graduates in Algeria
+          </p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Project Sections">
+        <button class="nav-tab active px-4 py-2 rounded-xl text-xs font-bold transition bg-burgundy text-white shadow-sm" data-tab="minister">
+          ★ Minister Sim
+        </button>
+        <button class="nav-tab px-4 py-2 rounded-xl text-xs font-bold transition bg-slateblue-soft text-slateblue hover:bg-slateblue hover:text-white" data-tab="brief">
+          🖨️ Prof's Brief
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT STAGE
+       ======================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ======================================================================
+         PANEL 1 (DEFAULT): MINISTER OF ECONOMY — 100 BILLION DZD CHALLENGE
+         ====================================================================== -->
+    <section id="panel-minister" class="tab-panel active space-y-6">
+      <!-- Top Hero Header with Budget Constraint -->
+      <div class="bg-gradient-to-br from-burgundy-deep via-burgundy to-ink text-white rounded-2xl p-6 sm:p-7 shadow-lg space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-bold uppercase tracking-wider">
+              Interactive Finale · Hand Control to the Professor!
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-2">
+              Minister of Economy: The 100 Billion DZD Challenge
+            </h2>
+            <p class="text-xs sm:text-sm text-paper/80 mt-1">
+              You have a strict national budget of <strong>100 Billion DZD</strong>. Allocate your funds across the 5 reforms below, then click <strong>Run 5-Year Simulation</strong> to reveal the Minister's official grade &amp; macroeconomic verdict!
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="minPresetBalanced" class="px-3.5 py-2 rounded-xl bg-emeraldLab text-white text-xs font-bold hover:bg-emeraldLab/90 transition shadow-sm">
+              Balanced Reform Preset
+            </button>
+            <button id="minPresetTrap" class="px-3.5 py-2 rounded-xl bg-amber-500/90 text-ink text-xs font-bold hover:bg-amber-400 transition shadow-sm">
+              Algeria Status Quo (Allocations &amp; Public)
+            </button>
+            <button id="minResetBtn" class="px-3.5 py-2 rounded-xl bg-white/15 text-white text-xs font-bold hover:bg-white/25 transition">
+              Reset (0 Bn)
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Scarcity Budget Progress Bar -->
+        <div class="bg-black/25 rounded-xl p-4 border border-white/10 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+            <span>National Reform Budget Allocated: <span id="budgetUsedLabel" class="font-mono text-amber-300">0 / 100 Bn DZD</span></span>
+            <span id="budgetLeftBadge" class="px-2.5 py-0.5 rounded-full bg-emeraldLab text-white text-xs font-mono">100 Bn Remaining</span>
+          </div>
+          <div class="w-full h-3.5 bg-white/15 rounded-full overflow-hidden">
+            <div id="budgetBar" class="h-full bg-amber-400 rounded-full bar-anim" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Grid: Left = 5 Budget Allocators | Right = Minister Report Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: 5 Policy Budget Cards -->
+        <div class="lg:col-span-7 space-y-3" id="budgetPolicies">
+          <!-- Policy 1 -->
+          <div class="bg-paper-card border border-burgundy/15 rounded-2xl p-4 shadow-sm flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-slateblue-soft text-slateblue text-[10px] font-extrabold uppercase">Structural</span>
+                <span class="font-bold text-sm text-ink">1. Curricula &amp; Sector Observatories</span>
+              </div>
+              <p class="text-xs text-ink-muted">Adapter les programmes universitaires aux vrais métiers demandés par les entreprises (modèles Corée du Sud et Singapour).</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button class="b-btn w-9 h-9 rounded-xl bg-paper-warm hover:bg-burgundy hover:text-white font-extrabold text-sm transition" data-key="curricula" data-delta="-10">−10</button>
+              <div class="w-20 text-center font-mono font-bold text-sm text-burgundy bg-paper rounded-lg py-1.5 border border-burgundy/10" id="val-curricula">0 Bn</div>
+              <button class="b-btn w-9 h-9 rounded-xl bg-burgundy text-white hover:bg-burgundy-deep font-extrabold text-sm transition shadow-sm" data-key="curricula" data-delta="10">+10</button>
+            </div>
+          </div>
+
+          <!-- Policy 2 -->
+          <div class="bg-paper-card border border-burgundy/15 rounded-2xl p-4 shadow-sm flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-emeraldLab-soft text-emeraldLab text-[10px] font-extrabold uppercase">Experience</span>
+                <span class="font-bold text-sm text-ink">2. Mandatory Paid Internships &amp; Reformed CID</span>
+              </div>
+              <p class="text-xs text-ink-muted">Stages rémunérés obligatoires avant la fin des études pour casser le cercle vicieux « pas de travail sans expérience ».</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button class="b-btn w-9 h-9 rounded-xl bg-paper-warm hover:bg-burgundy hover:text-white font-extrabold text-sm transition" data-key="internships" data-delta="-10">−10</button>
+              <div class="w-20 text-center font-mono font-bold text-sm text-burgundy bg-paper rounded-lg py-1.5 border border-burgundy/10" id="val-internships">0 Bn</div>
+              <button class="b-btn w-9 h-9 rounded-xl bg-burgundy text-white hover:bg-burgundy-deep font-extrabold text-sm transition shadow-sm" data-key="internships" data-delta="10">+10</button>
+            </div>
+          </div>
+
+          <!-- Policy 3 -->
+          <div class="bg-paper-card border border-burgundy/15 rounded-2xl p-4 shadow-sm flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-emeraldLab-soft text-emeraldLab text-[10px] font-extrabold uppercase">Private Jobs</span>
+                <span class="font-bold text-sm text-ink">3. Sidi Abdellah Tech Hubs &amp; Industrial Clusters</span>
+              </div>
+              <p class="text-xs text-ink-muted">Créer de vrais emplois privés qualifiés (numérique, énergie, logistique, agri-tech) pour freiner la fuite des cerveaux.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button class="b-btn w-9 h-9 rounded-xl bg-paper-warm hover:bg-burgundy hover:text-white font-extrabold text-sm transition" data-key="clusters" data-delta="-10">−10</button>
+              <div class="w-20 text-center font-mono font-bold text-sm text-burgundy bg-paper rounded-lg py-1.5 border border-burgundy/10" id="val-clusters">0 Bn</div>
+              <button class="b-btn w-9 h-9 rounded-xl bg-burgundy text-white hover:bg-burgundy-deep font-extrabold text-sm transition shadow-sm" data-key="clusters" data-delta="10">+10</button>
+            </div>
+          </div>
+
+          <!-- Policy 4 -->
+          <div class="bg-paper-card border border-burgundy/15 rounded-2xl p-4 shadow-sm flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-slateblue-soft text-slateblue text-[10px] font-extrabold uppercase">Innovation</span>
+                <span class="font-bold text-sm text-ink">4. Opportunity Startups (ASF &amp; HADHINA Coaching)</span>
+              </div>
+              <p class="text-xs text-ink-muted">Financer par étapes les vrais projets innovants avec coaching commercial et accès prioritaire aux marchés publics.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button class="b-btn w-9 h-9 rounded-xl bg-paper-warm hover:bg-burgundy hover:text-white font-extrabold text-sm transition" data-key="startups" data-delta="-10">−10</button>
+              <div class="w-20 text-center font-mono font-bold text-sm text-burgundy bg-paper rounded-lg py-1.5 border border-burgundy/10" id="val-startups">0 Bn</div>
+              <button class="b-btn w-9 h-9 rounded-xl bg-burgundy text-white hover:bg-burgundy-deep font-extrabold text-sm transition shadow-sm" data-key="startups" data-delta="10">+10</button>
+            </div>
+          </div>
+
+          <!-- Policy 5 (Algeria Status Quo Option: Allocation Chômage & Fonction Publique) -->
+          <div class="bg-paper-card border border-amber-400/60 rounded-2xl p-4 shadow-sm flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">Algeria Status Quo</span>
+                <span class="font-bold text-sm text-ink">5. Allocation Chômage &amp; Fonction Publique</span>
+              </div>
+              <p class="text-xs text-ink-muted">Modèle classique en Algérie : augmenter l'allocation chômage et absorber les diplômés dans le secteur public (soulagement social immédiat, mais lourd pour le budget).</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button class="b-btn w-9 h-9 rounded-xl bg-paper-warm hover:bg-burgundy hover:text-white font-extrabold text-sm transition" data-key="publicTrap" data-delta="-10">−10</button>
+              <div class="w-20 text-center font-mono font-bold text-sm text-amber-800 bg-amber-50 rounded-lg py-1.5 border border-amber-300" id="val-publicTrap">0 Bn</div>
+              <button class="b-btn w-9 h-9 rounded-xl bg-amber-600 text-white hover:bg-amber-700 font-extrabold text-sm transition shadow-sm" data-key="publicTrap" data-delta="10">+10</button>
+            </div>
+          </div>
+
+          <!-- Inline Validation Notice (Replaces browser alert) -->
+          <div id="simNotice" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-4 py-2.5 text-xs font-semibold text-amber-900"></div>
+
+          <!-- Big Dramatic Reveal CTA Button -->
+          <button id="runSimBtn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emeraldLab to-slateblue text-white font-serif font-extrabold text-base sm:text-lg shadow-md hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <span>▶ Run 5-Year National Simulation &amp; Reveal Grade</span>
+          </button>
+        </div>
+
+        <!-- Right 5 Cols: Minister's Official Report Card -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Waiting / Suspense State -->
+          <div id="ministerWaiting" class="bg-paper-card rounded-2xl border-2 border-dashed border-burgundy/25 p-8 text-center space-y-3">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-burgundy-soft text-burgundy flex items-center justify-center font-serif text-3xl font-extrabold">
+              ?
+            </div>
+            <h3 class="font-serif text-xl font-bold text-burgundy">Awaiting the Minister's Budget</h3>
+            <p class="text-xs sm:text-sm text-ink-muted leading-relaxed">
+              Ask your professor to allocate the <strong>100 Billion DZD</strong> using the <strong>+10 Bn</strong> buttons on the left, then hit <strong>Run 5-Year Simulation</strong> to unveil the final economic report card!
+            </p>
+            <div class="pt-2 text-[11px] font-mono text-ink-muted">
+              Baseline: 19.0% Grad UR · 146.4 Bn DZD Annual Loss
+            </div>
+          </div>
+
+          <!-- Revealed Official Report Card -->
+          <div id="ministerReport" class="hidden bg-paper-card rounded-2xl border-2 border-burgundy/20 p-6 shadow-md space-y-5">
+            <!-- Grade Header -->
+            <div class="flex items-center justify-between gap-4 border-b border-burgundy/10 pb-4">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-ink-muted">5-Year Macroeconomic Report Card</div>
+                <h3 class="font-serif text-xl font-bold text-ink mt-0.5" id="repTitle">Visionary Reformer</h3>
+              </div>
+              <div id="repGradeBadge" class="w-16 h-16 rounded-2xl bg-emeraldLab text-white flex items-center justify-center font-serif text-3xl font-extrabold shadow-sm shrink-0">
+                A+
+              </div>
+            </div>
+
+            <!-- Unemployment Outcome Bar -->
+            <div class="bg-paper rounded-xl p-4 border border-burgundy/10 space-y-2">
+              <div class="flex justify-between items-baseline text-xs font-bold">
+                <span>Projected Graduate Unemployment (Year 5)</span>
+                <span class="font-serif text-2xl font-extrabold text-emeraldLab" id="repUr">8.2%</span>
+              </div>
+              <div class="w-full h-3 bg-paper-warm rounded-full overflow-hidden">
+                <div id="repUrBar" class="h-full bg-emeraldLab rounded-full bar-anim" style="width: 34%;"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-ink-muted">
+                <span>Started at 19.0%</span>
+                <span id="repUrDelta" class="font-bold text-emeraldLab">−10.8 pts</span>
+              </div>
+            </div>
+
+            <!-- 3 Mini KPI Tiles -->
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="bg-emeraldLab-soft/70 rounded-xl p-3 border border-emeraldLab/20">
+                <div class="text-[10px] font-bold uppercase text-emeraldLab">Saved / Yr</div>
+                <div class="font-serif text-lg font-extrabold text-emeraldLab mt-0.5" id="repSaved">+83 Bn</div>
+                <div class="text-[10px] text-ink-muted">DZD net impact</div>
+              </div>
+              <div class="bg-slateblue-soft/70 rounded-xl p-3 border border-slateblue/20">
+                <div class="text-[10px] font-bold uppercase text-slateblue">Brain Drain</div>
+                <div class="font-serif text-lg font-extrabold text-slateblue mt-0.5" id="repBrain">−54%</div>
+                <div class="text-[10px] text-ink-muted">Talent retained</div>
+              </div>
+              <div class="bg-paper rounded-xl p-3 border border-burgundy/15">
+                <div class="text-[10px] font-bold uppercase text-ink-muted">Fiscal Health</div>
+                <div class="font-serif text-sm font-extrabold text-ink mt-1" id="repFiscal">Strong</div>
+                <div class="text-[10px] text-ink-muted">5-yr sustainability</div>
+              </div>
+            </div>
+
+            <!-- Personalized Economic Verdict -->
+            <div id="repVerdictBox" class="rounded-xl p-4 bg-emeraldLab-soft/50 border-l-4 border-emeraldLab text-xs sm:text-sm text-ink leading-relaxed">
+              <strong id="repVerdictHeading" class="block mb-1 text-emeraldLab">Economic Jury Verdict:</strong>
+              <span id="repVerdictText"></span>
+            </div>
+
+            <blockquote class="bg-paper-warm rounded-xl p-3.5 text-xs italic font-serif text-burgundy-deep text-center">
+              “Education should not be a waiting room for unemployment — it must be the engine of national development.”
+            </blockquote>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PANEL 2: PRINTABLE 1-PAGE EXECUTIVE POLICY BRIEF FOR THE PROFESSOR
+         ====================================================================== -->
+    <section id="panel-brief" class="tab-panel space-y-4">
+      <div class="no-print bg-slateblue text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+        <div>
+          <h2 class="font-serif text-xl font-bold">Professor's Handout — 1-Page Executive Policy Brief</h2>
+          <p class="text-xs text-white/85 mt-0.5">Click "Print / Save as PDF" to hand a magazine-grade summary sheet to your professor right before presenting.</p>
+        </div>
+        <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-white text-slateblue font-extrabold text-xs hover:bg-paper transition shadow-sm">
+          🖨️ Print / Save PDF (A4)
+        </button>
+      </div>
+
+      <article id="brief-sheet" class="bg-white max-w-4xl mx-auto rounded-2xl border border-ink/15 shadow-md p-8 sm:p-10 space-y-5 text-ink">
+        <div class="border-b-4 border-burgundy pb-4 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-slateblue">Economic Research Policy Brief · Theme 71</div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy mt-1">
+              Determinants of Structural Unemployment Among University Graduates in Algeria
+            </h2>
+          </div>
+          <div class="text-right text-xs text-ink-muted">
+            <div class="font-bold text-ink">Presented by Group 01</div>
+            <div>Economics Department · 2026</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="bg-paper rounded-lg p-2.5 border border-burgundy/15">
+            <div class="font-serif text-lg font-bold text-burgundy">1.53M</div>
+            <div class="text-[10px] text-ink-muted font-semibold">Students (2024–25)</div>
+          </div>
+          <div class="bg-paper rounded-lg p-2.5 border border-burgundy/15">
+            <div class="font-serif text-lg font-bold text-burgundy">19% / 31.4%</div>
+            <div class="text-[10px] text-ink-muted font-semibold">Grad UR &amp; Total Share</div>
+          </div>
+          <div class="bg-paper rounded-lg p-2.5 border border-burgundy/15">
+            <div class="font-serif text-lg font-bold text-slateblue">~39%</div>
+            <div class="text-[10px] text-ink-muted font-semibold">Informal Jobs (ONS)</div>
+          </div>
+          <div class="bg-paper rounded-lg p-2.5 border border-burgundy/15">
+            <div class="font-serif text-lg font-bold text-burgundy">146.4 Bn DZD</div>
+            <div class="text-[10px] text-ink-muted font-semibold">Year-1 Cohort Loss ($1.08B)</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs leading-relaxed">
+          <div class="border border-ink/10 rounded-xl p-4 space-y-1.5">
+            <h3 class="font-serif font-bold text-sm text-burgundy uppercase">I. The Finding &amp; Indicators</h3>
+            <p><strong>The Diploma Paradox:</strong> University graduates face higher unemployment (17.7% ONS 2016; 19% Oct 2024) than non-diploma holders (7.7%).</p>
+            <p><strong>Hidden Exclusion:</strong> Discouraged graduates exit the labour force (<em>LF = E + U</em>), artificially lowering official <em>UR = U / LF</em>. Youth NEET remains at <strong>19.7%</strong> (2025, ILO).</p>
+            <p><strong>Core Diagnosis:</strong> Driven by two reinforcing forces: <em>Skills Mismatch</em> &amp; <em>Labour Market Segmentation</em>.</p>
+          </div>
+
+          <div class="border border-ink/10 rounded-xl p-4 space-y-1.5">
+            <h3 class="font-serif font-bold text-sm text-slateblue uppercase">II. Structural Causes</h3>
+            <ul class="list-disc pl-4 space-y-1">
+              <li>Shortage of skilled formal private-sector positions.</li>
+              <li>Curriculum gap between university theory &amp; employer needs.</li>
+              <li>Overqualification, degree devaluation &amp; informal jobs (~39%).</li>
+              <li>First-job experience barrier ("No Job ↔ No Experience") &amp; regional inequalities.</li>
+            </ul>
+          </div>
+
+          <div class="border border-ink/10 rounded-xl p-4 space-y-1.5">
+            <h3 class="font-serif font-bold text-sm text-burgundy uppercase">III. Socio-Economic Consequences</h3>
+            <p><strong>Brain Drain:</strong> 11,423 Algerian-born doctors &amp; 8,611 nurses in OECD (2020); +47% doctors in France (2011–19).</p>
+            <p><strong>Macro Cost (1 Cohort — 80k Unemployed):</strong> Direct training (<strong>72.0 Bn</strong>) + Forgone wages (<strong>48.0 Bn</strong>) + Transfers (<strong>14.4 Bn</strong>) + Lost tax/CNAS (<strong>12.0 Bn</strong>) = <strong>146.4 Bn DZD/yr</strong>.</p>
+            <p><strong>Discouragement:</strong> Underemployment, family dependence &amp; statistical invisibility.</p>
+          </div>
+
+          <div class="border border-ink/10 rounded-xl p-4 space-y-1.5">
+            <h3 class="font-serif font-bold text-sm text-emeraldLab uppercase">IV. Actionable Policy Roadmap</h3>
+            <ul class="list-disc pl-4 space-y-1">
+              <li><strong>Opportunity Entrepreneurship:</strong> Milestone funding, procurement access &amp; HADHINA coaching (ANADE, ANGEM, ASF).</li>
+              <li><strong>Asian Lessons:</strong> Sector skill observatories, employer co-designed curricula (Korea Meister, Singapore SkillsFuture, China clusters).</li>
+              <li><strong>Public Levers:</strong> ANEM matching, reformed CID internships &amp; Sidi Abdellah Tech Hub contracts.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="border-t border-ink/15 pt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-ink-muted">
+          <div><strong>Sources:</strong> ONS Algeria (2016–2024), ILO Modelled Estimates (NEET 2005–2025), OECD Health Migration Data (2020), MESRS (2024–25).</div>
+          <div class="font-bold text-burgundy">Group 01 · ALG-LAB Interactive Observatory</div>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       JAVASCRIPT LOGIC (TABS + MINISTER OF ECONOMY SIMULATOR)
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. MAIN TAB NAVIGATION (MINISTER SIM & PROF'S BRIEF)
+       ------------------------------------------------------------------------ */
+    const navTabs = document.querySelectorAll('.nav-tab');
+    const panels = document.querySelectorAll('.tab-panel');
+
+    navTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        navTabs.forEach(b => {
+          b.classList.remove('active', 'bg-burgundy', 'text-white', 'shadow-sm');
+          if (b.dataset.tab === 'minister') {
+            b.classList.add('bg-emeraldLab-soft', 'text-emeraldLab');
+          } else {
+            b.classList.add('bg-slateblue-soft', 'text-slateblue');
+          }
+        });
+
+        btn.classList.remove('bg-emeraldLab-soft', 'text-emeraldLab', 'bg-slateblue-soft', 'text-slateblue');
+        btn.classList.add('active', 'bg-burgundy', 'text-white', 'shadow-sm');
+
+        panels.forEach(p => p.classList.toggle('active', p.id === `panel-${target}`));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    /* ------------------------------------------------------------------------
+       2. MINISTER OF ECONOMY — 100 BILLION DZD BUDGET SIMULATOR
+       ------------------------------------------------------------------------ */
+    const MAX_BUDGET = 100;
+    const BASELINE_UR = 19.0;
+    const BASELINE_LOSS_BN = 146.4;
+
+    const budgetState = {
+      curricula: 0,
+      internships: 0,
+      clusters: 0,
+      startups: 0,
+      publicTrap: 0
+    };
+
+    let hasRevealed = false;
+
+    const budgetUsedLabel = document.getElementById('budgetUsedLabel');
+    const budgetLeftBadge = document.getElementById('budgetLeftBadge');
+    const budgetBar = document.getElementById('budgetBar');
+    const simNotice = document.getElementById('simNotice');
+    const ministerWaiting = document.getElementById('ministerWaiting');
+    const ministerReport = document.getElementById('ministerReport');
+
+    function getTotalAllocated() {
+      return Object.values(budgetState).reduce((sum, v) => sum + v, 0);
+    }
+
+    /**
+     * Economic diminishing-returns helper:
+     * First 20 Bn have full marginal impact (1.0 per 10 Bn),
+     * 30-40 Bn have moderate impact (0.75 per 10 Bn),
+     * 50+ Bn face steeper diminishing returns (0.35 per 10 Bn).
+     */
+    function effectiveUnits(bn) {
+      let units = 0;
+      const tier1 = Math.min(bn, 20);
+      const tier2 = Math.min(Math.max(bn - 20, 0), 20);
+      const tier3 = Math.max(bn - 40, 0);
+      units += (tier1 / 10) * 1.0;
+      units += (tier2 / 10) * 0.75;
+      units += (tier3 / 10) * 0.35;
+      return units;
+    }
+
+    function showNotice(msg) {
+      if (!msg) {
+        simNotice.classList.add('hidden');
+        simNotice.textContent = '';
+        return;
+      }
+      simNotice.textContent = msg;
+      simNotice.classList.remove('hidden');
+    }
+
+    function renderBudgetUI() {
+      const total = getTotalAllocated();
+      const remaining = MAX_BUDGET - total;
+
+      // Update each policy readout
+      Object.keys(budgetState).forEach(key => {
+        const el = document.getElementById(`val-${key}`);
+        if (el) el.textContent = `${budgetState[key]} Bn`;
+      });
+
+      // Update top scarcity progress bar
+      budgetUsedLabel.textContent = `${total} / ${MAX_BUDGET} Bn DZD`;
+      budgetBar.style.width = `${total}%`;
+
+      if (remaining === 0) {
+        budgetLeftBadge.textContent = 'Budget Fully Allocated!';
+        budgetLeftBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-400 text-ink text-xs font-mono font-bold';
+        budgetBar.className = 'h-full bg-emerald-400 rounded-full bar-anim';
+      } else {
+        budgetLeftBadge.textContent = `${remaining} Bn Remaining`;
+        budgetLeftBadge.className = 'px-2.5 py-0.5 rounded-full bg-emeraldLab text-white text-xs font-mono';
+        budgetBar.className = 'h-full bg-amber-400 rounded-full bar-anim';
+      }
+
+      // If report is already open, live-update outcomes on any further adjustment
+      if (hasRevealed && total > 0) {
+        computeAndRenderReport(false);
+      }
+    }
+
+    function computeAndRenderReport(animatePop = true) {
+      const total = getTotalAllocated();
+      if (total === 0) {
+        showNotice('Please allocate at least 10 Bn DZD across the policy levers before running the 5-year simulation.');
+        return;
+      }
+      showNotice('');
+
+      const { curricula, internships, clusters, startups, publicTrap } = budgetState;
+
+      // Count how many of the 4 structural pillars received funding
+      const structuralPillarsFunded = [curricula, internships, clusters, startups].filter(v => v >= 10).length;
+      const synergyBonus = structuralPillarsFunded === 4 ? 1.2 : structuralPillarsFunded === 3 ? 0.5 : 0;
+
+      // 5-year graduate unemployment reduction (percentage points)
+      const structuralDrop =
+        effectiveUnits(curricula) * 0.95 +
+        effectiveUnits(internships) * 1.05 +
+        effectiveUnits(clusters) * 1.15 +
+        effectiveUnits(startups) * 0.85 +
+        synergyBonus;
+
+      // Mass public hiring gives tiny short-term dip, then fiscal crowding-out over 5 years
+      const trapEffect = (Math.min(publicTrap, 20) * 0.04) - (Math.max(0, publicTrap - 30) * 0.025);
+
+      const rawProjUr = BASELINE_UR - (structuralDrop + trapEffect);
+      const projUr = Math.max(7.5, Math.min(20.5, Number(rawProjUr.toFixed(1))));
+      const urDelta = Number((projUr - BASELINE_UR).toFixed(1));
+
+      // Net annual macroeconomic savings (DZD Bn / yr)
+      const savedBn = Math.round(((BASELINE_UR - projUr) / BASELINE_UR) * BASELINE_LOSS_BN - Math.max(0, publicTrap - 30) * 0.45);
+
+      // Brain drain reduction (%)
+      const brainDrainCut = Math.max(
+        0,
+        Math.min(
+          62,
+          Math.round(
+            effectiveUnits(clusters) * 9.0 +
+            effectiveUnits(startups) * 6.0 +
+            effectiveUnits(curricula) * 4.0 +
+            effectiveUnits(internships) * 3.0 -
+            Math.max(0, publicTrap - 40) * 0.25
+          )
+        )
+      );
+
+      // Fiscal sustainability rating
+      let fiscalLabel = 'Stable';
+      let fiscalClass = 'text-slateblue';
+      if (publicTrap >= 50) {
+        fiscalLabel = 'Critical Deficit';
+        fiscalClass = 'text-burgundy';
+      } else if (publicTrap >= 30) {
+        fiscalLabel = 'Strained';
+        fiscalClass = 'text-amber-700';
+      } else if (projUr <= 11.5) {
+        fiscalLabel = 'Strong Surplus';
+        fiscalClass = 'text-emeraldLab';
+      }
+
+      // Composite ministerial grade calculation
+      const urScore = ((BASELINE_UR - projUr) / 11.0) * 65;
+      const balanceScore = structuralPillarsFunded * 6;
+      const fiscalPenalty = publicTrap > 20 ? (publicTrap - 20) * 0.55 : 0;
+      const unspentPenalty = (MAX_BUDGET - total) * 0.25;
+      const finalScore = urScore + balanceScore - fiscalPenalty - unspentPenalty;
+
+      let grade = 'D';
+      let title = 'Status Quo: Heavy Budget Cost, Low Structural Impact';
+      let theme = 'burgundy';
+
+      if (finalScore >= 78) {
+        grade = 'A+';
+        title = 'Visionary Structural Reformer';
+        theme = 'emerald';
+      } else if (finalScore >= 65) {
+        grade = 'A';
+        title = 'Strong Structural Strategist';
+        theme = 'emerald';
+      } else if (finalScore >= 52) {
+        grade = 'B+';
+        title = 'Solid Pragmatic Reformer';
+        theme = 'slate';
+      } else if (finalScore >= 38) {
+        grade = 'B';
+        title = 'Partial Reform — Gaps Remain';
+        theme = 'slate';
+      } else if (finalScore >= 22) {
+        grade = 'C';
+        title = 'Short-Term Relief, Structural Stagnation';
+        theme = 'amber';
+      }
+
+      // Build personalized macroeconomic verdict
+      const notes = [];
+      if (publicTrap >= 40) {
+        notes.push(`Allocating ${publicTrap} Bn DZD to Algeria's traditional model (Allocation Chômage & public-sector payroll) brings immediate social relief, but strains state finances without solving the university-to-market skills mismatch.`);
+      } else if (structuralPillarsFunded === 4 && publicTrap <= 10) {
+        notes.push('Masterful allocation! By combining university reform, paid internships, industrial clusters, and startup coaching, you attacked both supply-side skills mismatch and demand-side private job creation.');
+      } else {
+        if (clusters === 0) notes.push('Zero funding for Tech Hubs & Industrial Clusters leaves private-sector demand too weak to absorb graduates and halt brain drain.');
+        if (curricula === 0 && internships === 0) notes.push('Without curriculum updates or paid internships, employers still reject graduates for lacking practical experience.');
+        if (startups === 0 && clusters > 0) notes.push('Strong industrial investment, though adding startup coaching would multiply high-skill innovation.');
+        if (total < MAX_BUDGET) notes.push(`Note: ${MAX_BUDGET - total} Bn DZD of your national budget remained unused — deploying it into structural levers would accelerate recovery.`);
+      }
+      if (notes.length === 0) {
+        notes.push('A solid reform mix that meaningfully reduces structural unemployment over 5 years while keeping public finances under control.');
+      }
+
+      // Apply DOM updates
+      hasRevealed = true;
+      ministerWaiting.classList.add('hidden');
+      ministerReport.classList.remove('hidden');
+
+      if (animatePop) {
+        ministerReport.classList.remove('pop-reveal');
+        void ministerReport.offsetWidth;
+        ministerReport.classList.add('pop-reveal');
+      }
+
+      const gradeBadge = document.getElementById('repGradeBadge');
+      const repUr = document.getElementById('repUr');
+      const repUrBar = document.getElementById('repUrBar');
+      const repUrDelta = document.getElementById('repUrDelta');
+      const repSaved = document.getElementById('repSaved');
+      const repBrain = document.getElementById('repBrain');
+      const repFiscal = document.getElementById('repFiscal');
+      const repVerdictBox = document.getElementById('repVerdictBox');
+      const repVerdictHeading = document.getElementById('repVerdictHeading');
+
+      document.getElementById('repTitle').textContent = title;
+      gradeBadge.textContent = grade;
+      repUr.textContent = `${projUr.toFixed(1)}%`;
+      repUrBar.style.width = `${Math.min(100, (projUr / 22) * 100)}%`;
+      repUrDelta.textContent = urDelta <= 0 ? `${urDelta.toFixed(1)} pts` : `+${urDelta.toFixed(1)} pts`;
+      repSaved.textContent = savedBn >= 0 ? `+${savedBn} Bn` : `${savedBn} Bn`;
+      repBrain.textContent = `−${brainDrainCut}%`;
+      repFiscal.textContent = fiscalLabel;
+      repFiscal.className = `font-serif text-sm font-extrabold mt-1 ${fiscalClass}`;
+      document.getElementById('repVerdictText').textContent = notes.join(' ');
+
+      // Theme styling based on grade
+      const themeStyles = {
+        emerald: {
+          badge: 'bg-emeraldLab text-white',
+          urText: 'text-emeraldLab',
+          urBar: 'bg-emeraldLab',
+          box: 'bg-emeraldLab-soft/50 border-emeraldLab',
+          heading: 'text-emeraldLab'
+        },
+        slate: {
+          badge: 'bg-slateblue text-white',
+          urText: 'text-slateblue',
+          urBar: 'bg-slateblue',
+          box: 'bg-slateblue-soft/60 border-slateblue',
+          heading: 'text-slateblue'
+        },
+        amber: {
+          badge: 'bg-amber-600 text-white',
+          urText: 'text-amber-700',
+          urBar: 'bg-amber-500',
+          box: 'bg-amber-50 border-amber-500',
+          heading: 'text-amber-800'
+        },
+        burgundy: {
+          badge: 'bg-burgundy text-white',
+          urText: 'text-burgundy',
+          urBar: 'bg-burgundy',
+          box: 'bg-burgundy-soft/70 border-burgundy',
+          heading: 'text-burgundy'
+        }
+      }[theme];
+
+      gradeBadge.className = `w-16 h-16 rounded-2xl ${themeStyles.badge} flex items-center justify-center font-serif text-3xl font-extrabold shadow-sm shrink-0`;
+      repUr.className = `font-serif text-2xl font-extrabold ${themeStyles.urText}`;
+      repUrBar.className = `h-full ${themeStyles.urBar} rounded-full bar-anim`;
+      repUrDelta.className = `font-bold ${themeStyles.urText}`;
+      repVerdictBox.className = `rounded-xl p-4 ${themeStyles.box} border-l-4 text-xs sm:text-sm text-ink leading-relaxed`;
+      repVerdictHeading.className = `block mb-1 ${themeStyles.heading}`;
+    }
+
+    // Bind +10 / -10 buttons
+    document.querySelectorAll('.b-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.key;
+        const delta = Number(btn.dataset.delta);
+        const total = getTotalAllocated();
+
+        if (delta > 0 && total + delta > MAX_BUDGET) {
+          showNotice('Budget cap reached (100 Bn DZD). Remove 10 Bn from another policy to reallocate funds!');
+          return;
+        }
+        if (delta < 0 && budgetState[key] + delta < 0) return;
+
+        showNotice('');
+        budgetState[key] += delta;
+        renderBudgetUI();
+      });
+    });
+
+    // Run simulation button
+    document.getElementById('runSimBtn').addEventListener('click', () => computeAndRenderReport(true));
+
+    // Presets & Reset
+    document.getElementById('minPresetBalanced').addEventListener('click', () => {
+      Object.assign(budgetState, { curricula: 30, internships: 20, clusters: 30, startups: 20, publicTrap: 0 });
+      renderBudgetUI();
+      computeAndRenderReport(true);
+    });
+
+    document.getElementById('minPresetTrap').addEventListener('click', () => {
+      Object.assign(budgetState, { curricula: 10, internships: 0, clusters: 10, startups: 0, publicTrap: 80 });
+      renderBudgetUI();
+      computeAndRenderReport(true);
+    });
+
+    document.getElementById('minResetBtn').addEventListener('click', () => {
+      Object.assign(budgetState, { curricula: 0, internships: 0, clusters: 0, startups: 0, publicTrap: 0 });
+      hasRevealed = false;
+      showNotice('');
+      ministerReport.classList.add('hidden');
+      ministerWaiting.classList.remove('hidden');
+      renderBudgetUI();
+    });
+
+    // Initialize on window load
+    window.addEventListener('load', () => {
+      renderBudgetUI();
+    });
+  </script>
+</body>
+</html>
